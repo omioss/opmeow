@@ -9,15 +9,19 @@ opmeow "hello wassap"
 
 ## Arch Linux
 
-To build and install from this workspace before the AUR package is published:
+Build and install the pacman package from the public GitHub repository:
 
 ```sh
-makepkg -si -p PKGBUILD.local
+git clone https://github.com/omioss/opmeow.git
+cd opmeow
+makepkg -si
 ```
 
-The source is public at https://github.com/omioss/opmeow. The AUR recipe has
-not been published yet, so `yay -S opmeow` will not work until the submission is
-completed. After that, install it with an AUR helper:
+This requires the `base-devel` package group. The source is public at
+https://github.com/omioss/opmeow. `yay -S opmeow` will work after the recipe is
+published to the AUR.
+
+After AUR publication, install with an AUR helper:
 
 ```sh
 yay -S opmeow
