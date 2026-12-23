@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Fill the terminal with a repeated phrase."""
+
+import argparse
+import shutil
+import sys
+import unicodedata
+
+
+def visible_width(character):
+    if unicodedata.combining(character):
+        return 0
+    return 2 if unicodedata.east_asian_width(character) in ("W", "F") else 1
+
+
+def clean_text(value):
+    return "".join(character for character in value if character.isprintable())
+
+
+def fill_line(text, columns):
+    line = ""
+    width = 0
+    separator = " "
+    while width < columns:
+        piece = text if not line else separator + text
+        for character in piece:
+            character_width = visible_width(character)
+            if width + character_width > columns:
+                return line
+            line += character
+            width += character_width
+    return line
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="opmeow", description="Repeat a phrase across the terminal screen."
+    )
+    parser.add_argument("phrase", nargs="+", help="the phrase to repeat")
+    parser.add_argument("--version", action="version", version="opmeow 1.0.0")
+    arguments = parser.parse_args()
+
+    phrase = clean_text(" ".join(arguments.phrase)).strip()
+    if not phrase:
+        parser.error("phrase must contain printable characters")
+
+    size = shutil.get_terminal_size((80, 24))
+    lines = [fill_line(phrase, size.columns)] * size.lines
+
+    if sys.stdout.isatty():
+        sys.stdout.write("\x1b[?7l\x1b[2J\x1b[H")
+        try:
+            sys.stdout.write("\n".join(lines))
+        finally:
+            sys.stdout.write("\x1b[?7h")
+    else:
+        sys.stdout.write("\n".join(lines))
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()
